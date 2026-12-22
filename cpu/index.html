@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16-bit CPU simulator</title>
+<meta name="claude:search" content="An interactive simulator of a 16-bit accumulator CPU. Step the clock and watch values move between memory, registers, ALU and the common bus on a circuit diagram; see every control signal; write assembly programs and run them. Navy page with red highlights. Also: computer organization visualizer, datapath simulator, Logisim CPU in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1b2d;--deep:#0a1322;--panel:#1b2b44;--line:#3d5577;--ink:#e9eef6;--soft:#a9b8cd;--hot:#ff5a4d;--sum:#ffd23f;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0;letter-spacing:-.02em}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px}
+p{margin:0}a{color:var(--ink);text-underline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+.soft{color:var(--soft)}.mono{font-family:var(--mono)}
+.scroll{overflow-x:auto}
+button,select,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--soft)}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--hot);border-color:var(--hot);color:#1a0705}
+:focus-visible{outline:3px solid var(--sum);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 14px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+#lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+#board{background:var(--deep);border-radius:14px;padding:12px}
+#now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;min-height:74px;padding:2px 6px 10px}
+#t{font:700 38px/1 var(--mono);color:var(--hot)}
+#rtl{font:600 17px/1.4 var(--mono)}
+#words{font-size:15px;color:var(--soft)}
+svg{display:block;width:100%;height:auto;max-height:74vh;margin:auto}
+svg .w{fill:none;stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+svg .w.on{stroke:var(--hot);stroke-width:5}svg .w.sum{stroke:var(--sum);stroke-width:5}
+svg .box{fill:var(--panel);stroke:var(--line);stroke-width:2}
+svg .box.on{stroke:var(--hot);stroke-width:4}svg .box.sum{stroke:var(--sum);stroke-width:4}
+svg .box.done{fill:#5b2a34}
+svg .box{transition:fill .5s}svg .box.done{transition:none}
+svg text{fill:var(--ink);font-family:Inter,sans-serif}
+svg .n{font-weight:700;font-size:19px}svg .d{font-size:14px;fill:var(--soft)}svg .v{font:600 23px var(--mono);text-anchor:end}
+svg .k{font-size:14px;fill:var(--soft)}
+#chip rect{fill:var(--hot)}#chip text{fill:#1a0705;font:600 17px var(--mono);text-anchor:middle}
+#chip.sum rect{fill:var(--sum)}
+#controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px 2px;align-items:center}
+#controls label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
+input[type=range]{accent-color:var(--hot);width:110px;height:44px}
+#side{display:grid;gap:14px}
+#pick{display:flex;flex-wrap:wrap;gap:8px}#pick select{flex:1 1 190px}
+#list{background:var(--deep);border-radius:14px;padding:8px;font:15px/1.4 var(--mono);margin:0;list-style:none}
+#list li{display:grid;grid-template-columns:2.4em 3.2em 5em minmax(0,1fr) auto;gap:8px;padding:4px 8px;border-radius:6px}
+#list li.at{background:var(--panel);box-shadow:inset 0 0 0 2px var(--hot)}#list li.hit{color:var(--sum)}
+#list .a,#list .h{color:var(--soft)}
+#edit{display:none}#edit textarea{width:100%;height:340px;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:12px;font:16px/1.5 var(--mono);resize:vertical;white-space:pre;overflow:auto}
+#err{color:#ffb3aa;font-size:15px;margin:6px 0;padding-left:20px}
+.editing #edit{display:block}.editing #list{display:none}
+@media(max-width:820px){#lab{grid-template-columns:minmax(0,1fr)}svg{max-height:none}}
+.embed header,.embed #more,.embed footer{display:none}.embed #lab{padding-top:12px}
+</style>
+<div class="wrap">
+<header>
+  <div><h1>16-bit CPU simulator</h1><p class="soft">Step the clock and watch each value travel along the bus.</p></div>
+  <p><a href="https://github.com/Sweillem/16-bit-cpu-logisim">Logisim circuit and source</a></p>
+</header>
+<main id="lab">
+  <section id="board" aria-label="The CPU">
+    <div id="now" aria-live="polite"><div id="t"></div><div><div id="rtl"></div><div id="words"></div></div></div>
+    <svg id="svg" viewBox="0 0 560 540" role="img" aria-label="Datapath: memory and six registers share one 16-bit bus, with an ALU feeding the accumulator"></svg>
+    <div id="controls">
+      <button class="main" id="step">Step clock</button>
+      <button id="instr">Next instruction</button>
+      <button id="run">Run</button>
+      <button id="back">Step back</button>
+      <button id="reset">Reset</button>
+      <label for="speed">Speed <input id="speed" type="range" min="0" max="10" value="3"></label>
+      <span class="soft" id="count"></span>
+    </div>
+  </section>
+  <section id="side" aria-label="Program">
+    <div id="pick">
+      <select id="prog" aria-label="Example program"></select>
+      <button id="editBtn">Edit program</button>
+    </div>
+    <p class="soft" id="about"></p>
+    <ol id="list"></ol>
+    <div id="edit">
+      <label for="code" class="soft">One instruction or number per line. Start a line with a name and a colon to label it.</label>
+      <textarea id="code" spellcheck="false" autocapitalize="off"></textarea>
+      <ul id="err" role="alert"></ul>
+      <button class="main" id="load">Load into memory</button>
+    </div>
+  </section>
+</main>
+</div>
+
+<style>
+#more{background:var(--deep);margin-top:40px;padding:36px 0}
+#more .wrap{display:grid;gap:36px}
+#sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+#sig div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--soft)}
+#sig b{font:600 16px var(--mono);display:flex;justify-content:space-between}#sig span{font-size:14px}
+#sig .on{border-color:var(--hot);background:#3a2030;color:var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}
+td.mono{white-space:nowrap}tr.op{background:var(--panel)}td.now{color:#1a0705;background:var(--hot);font-weight:600}
+#mem{display:grid;grid-template-columns:3em repeat(16,minmax(46px,1fr));font:14px/1 var(--mono);gap:3px;margin-top:12px;min-width:820px}
+#mem span{padding:8px 4px;text-align:center;border-radius:4px;color:var(--soft)}
+#mem .full{background:var(--panel);color:var(--ink)}#mem .ar{background:var(--hot);color:#1a0705;font-weight:600}
+.head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+footer{padding:26px 0 40px;font-size:15px}
+</style>
+<div id="more"><div class="wrap">
+  <section><h2>Control signals this step</h2><p class="soft">The control unit is only gates. Each signal comes from the instruction and the time step.</p><div id="sig"></div></section>
+  <section><h2>What each instruction does</h2><p class="soft">T0 to T2 are the same for all seven: fetch, then decode. From T3 they differ.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Instruction table"><table><thead><tr><th>Opcode</th><th>Instruction</th><th>T3</th><th>T4</th><th>T5</th></tr></thead><tbody id="isa"></tbody></table></div></section>
+  <section><div class="head"><div><h2>Memory</h2><p class="soft">All 256 words, in hex. The red word is the one AR points at.</p></div><button id="copy">Copy for Logisim</button></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Memory contents"><div id="mem"></div></div></section>
+</div></div>
+<footer><div class="wrap soft">Modelled on the corrected circuit, <span class="mono">cpu.circ</span>, from a Computer Organization team project at the German University in Cairo, Spring 2026. Team: Ahmed Ouda Sweillem, Kareem Amr Elbanhawy, Mahmoud Ouda Sweillem, Mohamed Hany Aley Eldin Ahmed Ouf, Mohamed Mostafa Hassan Mohamed and Yassin Mohamed Hesham El Agamy.</div></footer>
+
+<script src="cpu.js"></script>
+<script src="programs.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const { hex, signed } = CPU;
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+if (location.hash === "#embed") document.body.classList.add("embed");
+
+// ---- The drawing, laid out like the circuit: bus down the left, multiplexer on the right.
+const ROW = { MEM: [8, 78], AR: [106, 52], PC: [174, 52], DR: [242, 52], AC: [310, 52], IR: [378, 52], TR: [446, 52] };
+const X = 226, W = 184, MUX = 456, OUT = 536, BUSX = 20, BOTTOM = 522;
+const mid = (r) => ROW[r][0] + ROW[r][1] / 2;
+const outPath = (r) => `M${X + W} ${mid(r)}H${MUX}`;
+const loop = `M${MUX + 30} 260H${OUT}V${BOTTOM}H${BUSX}`;
+const inPath = (r) => `V${mid(r)}H${X}`;
+const IR_AR = `M${X} ${mid("IR") + 14}H204V${mid("AR") + 14}H${X}`;
+const DR_ALU = `M${X + 22} 294V302H150V308`;
+const AC_ALU = `M${X + 22} 362V371H150V364`;
+const ALU_AC = `M178 336H${X}`;
+const AR_MEM = `M${X + 40} 106V86`;
+$("svg").innerHTML =
+  Object.keys(ROW).map((r) => `<path class="w" id="o-${r}" d="${outPath(r)}"/>`).join("") +
+  `<path class="w" id="loop" d="${loop}V${mid("MEM")}"/>` +
+  ["MEM", "AR", "PC", "DR", "IR", "TR"].map((r) => `<path class="w" id="i-${r}" d="M${BUSX} ${mid(r)}H${X}"/>`).join("") +
+  [["irar", IR_AR], ["dralu", DR_ALU], ["acalu", AC_ALU], ["aluac", ALU_AC], ["armem", AR_MEM]].map(([i, d]) => `<path class="w" id="${i}" d="${d}"/>`).join("") +
+  `<path class="w" id="inbus" d=""/>` +
+  `<path class="box" id="mux" d="M${MUX} 24L${MUX + 30} 54V466L${MUX} 496Z"/><text class="k" transform="translate(${MUX + 20} 260) rotate(-90)" text-anchor="middle">multiplexer</text>` +
+  `<text class="k" x="${BUSX + 12}" y="${BOTTOM - 9}">16-bit common bus</text>` +
+  `<rect class="box" id="b-ALU" x="44" y="308" width="134" height="56" rx="6"/><text class="n" x="54" y="332">ALU</text><text class="d" id="aluop" x="54" y="352"></text>` +
+  Object.entries(ROW).map(([r, [y, h]]) =>
+    `<rect class="box" id="b-${r}" x="${X}" y="${y}" width="${W}" height="${h}" rx="6"/><text class="n" x="${X + 12}" y="${y + 23}">${r === "MEM" ? "Memory" : r}</text><text class="d" id="d-${r}" x="${X + 12}" y="${y + 42}"></text><text class="v" id="v-${r}" x="${X + W - 12}" y="${r === "MEM" ? y + 62 : y + 34}"></text>`).join("") +
+  `<g id="chip" visibility="hidden"><rect x="-32" y="-14" width="64" height="28" rx="6"/><text y="6"></text></g>`;
+
+// ---- State
+let program, state, past = [], running = false, timer = 0, flight = null, changed = [];
+
+function load(code) {
+  const p = CPU.assemble(code);
+  $("err").innerHTML = p.errors.map((e) => `<li>Line ${e.line}: ${esc(e.message)}</li>`).join("");
+  if (p.errors.length) return false;
+  if (!p.words.length) { $("err").innerHTML = "<li>Write at least one line first</li>"; return false; }
+  program = p;
+  reset();
+  return true;
+}
+function reset() {
+  stop();
+  state = CPU.create(program.words);
+  past = []; changed = [];
+  draw();
+}
+
+/** Which wires carry a value in this step, and where the value goes. */
+function traffic(s) {
+  const c = CPU.control(s), from = CPU.BUS[c.BUS];
+  const to = c.WRITE ? "MEM" : c.LD_PC ? "PC" : c.LD_DR ? "DR" : c.LD_IR ? "IR" : c.LD_AR && !c.SEL_AR ? "AR" : null;
+  const routes = [];
+  if (from && to) routes.push({ d: `${outPath(from)}H${MUX + 30}V260H${OUT}V${BOTTOM}H${BUSX}${inPath(to)}`, value: CPU.busValue(s, c), on: [`o-${from}`], from, to });
+  if (c.SEL_AR) routes.push({ d: IR_AR, value: CPU.address(s.IR), on: ["irar"], from: "IR", to: "AR", width: 2 });
+  if (c.LD_AC) routes.push({ d: ALU_AC, value: CPU.alu(s, c.ALU), on: ["dralu", ...(c.ALU === 1 ? [] : ["acalu"]), "aluac"], from: "ALU", to: "AC", sum: true });
+  return { c, routes };
+}
+
+function draw() {
+  const s = state, { c, routes } = traffic(s), end = CPU.stopped(s), [rtl, words] = CPU.explain(s);
+  $("t").textContent = "T" + s.T;
+  $("rtl").textContent = end ? "Program finished" : rtl;
+  $("words").textContent = end ? "It jumps to itself from here, so nothing more changes." : words;
+  for (const r of CPU.REGS) {
+    $("v-" + r).textContent = hex(s[r], r === "AR" || r === "PC" ? 2 : 4);
+    $("d-" + r).textContent = r === "IR" ? asm(s.IR, s) : r === "TR" ? "not used" : (r === "DR" || r === "AC" ? signed(s[r]) : s[r]);
+  }
+  $("d-MEM").textContent = `word ${s.AR}`;
+  $("v-MEM").textContent = hex(s.mem[s.AR]);
+  $("aluop").textContent = CPU.ALU[c.ALU] && c.LD_AC ? CPU.ALU[c.ALU] : "waiting";
+  for (const e of $("svg").querySelectorAll(".on,.sum,.done")) e.classList.remove("on", "sum", "done");
+  $("inbus").setAttribute("d", "");
+  if (!end) for (const r of routes) {
+    r.on.forEach((id) => $(id).classList.add(r.sum ? "sum" : "on"));
+    [r.from, r.to].forEach((b) => $("b-" + b).classList.add(r.sum ? "sum" : "on"));
+    if (r.on[0].startsWith("o-")) { $("inbus").setAttribute("d", `${loop}${inPath(r.to)}`); $("inbus").classList.add("on"); $("mux").classList.add("on"); }
+  }
+  if (!end && (c.READ || c.WRITE)) $("armem").classList.add("on");
+  if (c.INC_DR) $("b-DR").classList.add("sum");
+  if (c.INC_PC && !end) $("b-PC").classList.add("sum");
+  changed.forEach((r) => $("b-" + r).classList.add("done"));
+  if (changed.length) requestAnimationFrame(() => requestAnimationFrame(() => $("svg").querySelectorAll(".done").forEach((e) => e.classList.remove("done"))));
+
+  $("count").textContent = `${s.cycles} clock${s.cycles === 1 ? "" : "s"}`;
+  $("back").disabled = !past.length;
+  $("step").disabled = $("instr").disabled = $("run").disabled = end;
+  $("run").textContent = running ? "Pause" : "Run";
+  $("now").setAttribute("aria-live", running ? "off" : "polite"); // don't read out every clock of a run
+  drawList(); drawMore(c, end);
+}
+
+/** The label at an address, if the program gave it one. */
+const nameAt = (a) => program.lines[a]?.label ?? "";
+const asm = (w, s) => (s.cycles < 2 ? "empty" : CPU.OPS[CPU.opcode(w)] ? `${CPU.OPS[CPU.opcode(w)]} ${(nameAt(CPU.address(w)) || CPU.address(w)).toString().slice(0, 7)}` : "no such op");
+
+function drawList() {
+  // The instruction being run: PC has already moved on after T1.
+  const here = state.T < 2 ? state.PC : state.at;
+  $("list").innerHTML = program.lines.map((l, a) => {
+    const data = /^[-\d]/.test(l.code), w = state.mem[a];
+    return `<li class="${a === here ? "at" : ""} ${w !== program.words[a] ? "hit" : ""}"><span class="a">${a}</span><span class="h">${hex(w)}</span><span>${esc(l.label.slice(0, 7))}</span><span>${data ? signed(w) : esc(l.code.replace(/\s+/g, " "))}</span><span></span></li>`;
+  }).join("");
+}
+
+const SIG = [["LD_AR", "T0 or T2"], ["SEL_AR", "T2"], ["LD_PC", "BUN at T3"], ["INC_PC", "T1, or ISZ reaching 0 at T5"], ["LD_DR", "T3, if it reads memory"], ["INC_DR", "ISZ at T4"], ["LD_AC", "T4 of XOR, ADD, LDA, DIV"], ["LD_IR", "T1"], ["READ", "T1, or T3 with LD_DR"], ["WRITE", "STA at T3, ISZ at T5"], ["CLR_SC", "last step of any instruction"], ["BUS", ""], ["ALU", ""]];
+const ISA = [["AC ← AC ⊕ M", "DR ← M[AR]", "AC ← AC ⊕ DR"], ["AC ← AC + M", "DR ← M[AR]", "AC ← AC + DR"], ["AC ← M", "DR ← M[AR]", "AC ← DR"], ["M ← AC", "M[AR] ← AC"], ["Jump", "PC ← AR"], ["AC ← AC ÷ M", "DR ← M[AR]", "AC ← AC ÷ DR"], ["M ← M + 1, skip if 0", "DR ← M[AR]", "DR ← DR + 1", "M[AR] ← DR, skip if 0"]];
+function drawMore(c, end) {
+  if (document.body.classList.contains("embed")) return;
+  $("sig").innerHTML = SIG.map(([n, why]) => {
+    const wide = n === "BUS" || n === "ALU", v = c[n];
+    const on = !end && (n === "ALU" ? c.LD_AC : !!v);
+    const note = n === "BUS" ? (v ? `${CPU.BUS[v] === "MEM" ? "Memory" : CPU.BUS[v]} drives the bus` : "nothing drives the bus") : n === "ALU" ? (c.LD_AC ? CPU.ALU[v] : "result not used in this step") : why;
+    return `<div class="${on ? "on" : ""}"><b>${n}<i style="font-style:normal">${wide ? v.toString(2).padStart(3, "0") : +v}</i></b><span>${note}</span></div>`;
+  }).join("");
+  const op = state.T > 1 ? CPU.opcode(state.IR) : -1;
+  $("isa").innerHTML = ISA.map(([does, ...steps], i) => `<tr class="${i === op ? "op" : ""}"><td class="mono">${i}</td><td><b class="mono">${CPU.OPS[i]}</b><br><span class="soft">${does}</span></td>${[0, 1, 2].map((k) => `<td class="mono ${i === op && state.T === k + 3 ? "now" : ""}">${steps[k] ?? ""}</td>`).join("")}</tr>`).join("");
+  let cells = `<span></span>` + Array.from({ length: 16 }, (_, i) => `<span>${hex(i, 1)}</span>`).join("");
+  for (let r = 0; r < 256; r += 16) {
+    cells += `<span>${hex(r, 2)}</span>`;
+    for (let a = r; a < r + 16; a++) cells += `<span class="${a === state.AR ? "ar" : a < program.words.length || state.mem[a] ? "full" : ""}">${hex(state.mem[a])}</span>`;
+  }
+  $("mem").innerHTML = cells;
+}
+
+// ---- Clocking
+function commit() {
+  const next = CPU.clock(state);
+  next.at = state.T === 1 ? state.PC : state.at; // address of the instruction in IR
+  changed = [...CPU.REGS.filter((r) => next[r] !== state[r]), ...(next.mem !== state.mem ? ["MEM"] : [])];
+  past.push(state);
+  if (past.length > 5000) past.shift();
+  state = next;
+  draw();
+}
+function land() { // finish a value in flight at once
+  if (!flight) return;
+  cancelAnimationFrame(flight.raf);
+  $("chip").setAttribute("visibility", "hidden");
+  const done = flight.done;
+  flight = null;
+  commit();
+  done?.();
+}
+/** Sends the value along its wire, then clocks. */
+function step(ms = 650, done) {
+  if (flight) { land(); }
+  if (CPU.stopped(state)) return;
+  const r = traffic(state).routes[0];
+  if (!r || calm.matches || ms < 90 || document.hidden) { commit(); done?.(); return; }
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", r.d);
+  const len = path.getTotalLength(), chip = $("chip"), t0 = performance.now(), dur = r.d.length < 60 ? ms * 0.7 : ms;
+  chip.setAttribute("class", r.sum ? "sum" : "");
+  chip.querySelector("text").textContent = hex(r.value, r.width ?? 4);
+  flight = { done, raf: 0 };
+  const move = (now) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2, p = path.getPointAtLength(len * e);
+    chip.setAttribute("transform", `translate(${Math.min(526, Math.max(34, p.x))} ${p.y})`);
+    chip.setAttribute("visibility", "visible");
+    if (k < 1) flight.raf = requestAnimationFrame(move); else land();
+  };
+  flight.raf = requestAnimationFrame(move);
+}
+const rate = () => [0.7, 1, 1.5, 2.2, 3.5, 5, 8, 14, 25, 45, 80][$("speed").value]; // clocks a second
+function tick() {
+  if (!running) return;
+  if (CPU.stopped(state)) { stop(); draw(); return; }
+  const gap = 1000 / rate();
+  step(gap * 0.7, () => { if (running) timer = setTimeout(tick, gap * 0.3); });
+}
+function stop() {
+  running = false;
+  clearTimeout(timer);
+  if (flight) { cancelAnimationFrame(flight.raf); flight = null; $("chip").setAttribute("visibility", "hidden"); }
+}
+const manual = (fn) => () => { if (running) { stop(); draw(); } fn(); };
+$("step").onclick = manual(() => step());
+$("instr").onclick = manual(() => { land(); if (CPU.stopped(state)) return; do commit(); while (state.T !== 0); });
+$("back").onclick = manual(() => { stop(); if (past.length) { state = past.pop(); changed = []; draw(); } });
+$("reset").onclick = reset;
+$("run").onclick = () => { if (running) { stop(); draw(); } else { land(); running = true; draw(); tick(); } };
+addEventListener("keydown", (e) => {
+  if (e.target.closest("textarea,select,input,.scroll") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const b = { ArrowRight: "step", ArrowLeft: "back" }[e.key];
+  if (b && !$(b).disabled) { e.preventDefault(); $(b).click(); }
+});
+
+// ---- Program picker and editor
+$("prog").innerHTML = PROGRAMS.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("") + `<option value="own" hidden>Your program</option>`;
+const editing = (on) => { $("side").classList.toggle("editing", on); $("editBtn").textContent = on ? "Cancel" : "Edit program"; $("err").innerHTML = ""; };
+let source = "";
+const save = (v) => { try { localStorage.setItem("cpu16.program", v); } catch {} };
+function choose(i) {
+  source = PROGRAMS[i].code;
+  $("about").textContent = PROGRAMS[i].about;
+  editing(false); load(source);
+}
+$("prog").onchange = (e) => { if (e.target.value !== "own") { save(""); choose(+e.target.value); } };
+$("editBtn").onclick = () => { const on = !$("side").classList.contains("editing"); editing(on); if (on) { stop(); draw(); $("code").value = source; $("code").focus(); } };
+function own(code) {
+  if (!load(code)) return false;
+  source = code; $("prog").value = "own"; $("about").textContent = "Your own program, kept in this browser.";
+  return true;
+}
+$("load").onclick = () => { if (own($("code").value)) { save(source); editing(false); } };
+$("copy").onclick = async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(CPU.logisimImage(program.words)); } catch { ok = false; }
+  $("copy").textContent = ok ? "Copied. Save as .hex, then Load Image" : "Couldn’t copy here";
+  setTimeout(() => ($("copy").textContent = "Copy for Logisim"), 3500);
+};
+let kept = "";
+try { kept = localStorage.getItem("cpu16.program") || ""; } catch {}
+choose(0);
+if (document.body.classList.contains("embed")) {
+  // Inside another page: tell it how tall this is, and start running once in view.
+  const size = new ResizeObserver(() => parent.postMessage({ cpuHeight: Math.ceil($("lab").getBoundingClientRect().bottom + scrollY + 12) }, "*"));
+  size.observe($("lab"));
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); if (!calm.matches && !state.cycles && !running) $("run").click(); } }, { threshold: 0.3 });
+  seen.observe($("svg"));
+}
+if (kept && !document.body.classList.contains("embed")) own(kept);
+}
+</script>
+</body>
+</html>
