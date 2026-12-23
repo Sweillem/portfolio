@@ -4,123 +4,217 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ahmed Sweillem</title>
-<meta name="description" content="Web apps, the databases behind them, and now and then a machine. Projects by Ahmed Sweillem.">
-<meta name="claude:search" content="A personal portfolio site for a student developer, Ahmed Sweillem. Shows a working 16-bit CPU simulator embedded in the page, then projects with screenshots and links: a clay pipe company website, a food ordering app, a delivery database, a vending machine on an FPGA, a chat app and an animated advert. Navy with full-width colour bands.">
+<meta name="claude:search" content="A personal portfolio for a computer science student, Ahmed Sweillem, built as one big 3D marble run. Scrolling rolls a red ball down clay-pipe track through seven projects: a pipe company site, a food ordering app, a 16-bit CPU that runs in the page, an FPGA vending machine, a database, a chat app and an animated advert. Warm yellow page with navy text. Also: interactive 3D resume, scroll story.">
+<meta name="description" content="Seven projects on one marble run: web apps, the databases behind them, and a CPU you can run in the page.">
+<meta property="og:title" content="Ahmed Sweillem">
+<meta property="og:description" content="Seven projects on one marble run. Scroll to roll the ball.">
+<meta property="og:image" content="https://ahmedsweillem.vercel.app/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc93c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e63322'/%3E%3Cpath d='M4 11c8 5 16 5 24 0' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap">
 <style>
-:root{color-scheme:dark;--navy:#0f1a2c;--deep:#0a1322;--ink:#f3f6fb;--soft:#b4c1d4;--hot:#ff5a4d}
+:root{color-scheme:light;--bg:#ffc93c;--ink:#14213b;--soft:#4a3d17}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--navy);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}h2{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.025em}h3{font-size:24px;line-height:1.2;letter-spacing:-.01em}
-img{display:block;max-width:100%;height:auto}
-.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
-a{color:inherit;text-underline-offset:4px}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid currentColor}
-.btn.fill{background:var(--ink);color:#14100f;border-color:var(--ink)}.btn:hover{text-decoration:underline}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{font-weight:800;letter-spacing:-.025em;line-height:1.02}
+h1{font-size:clamp(46px,6.2vw,92px)}h2{font-size:clamp(34px,4.1vw,60px)}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:700;text-decoration:none;border:2px solid var(--ink);background:none}
+.btn.fill{background:var(--ink);color:#fff}.btn:hover{text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#top{position:relative;overflow:hidden}
-nav{display:flex;gap:4px 22px;flex-wrap:wrap;padding-block:18px;position:relative;z-index:1}
-nav a{text-decoration:none;font-weight:600;font-size:15px;line-height:44px}nav a:hover{text-decoration:underline}
-#hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;min-height:min(600px,74vh)}
-#hero h1{font-size:clamp(42px,5.4vw,72px);line-height:1;letter-spacing:-.04em}
-#hero p{font-size:clamp(19px,1.8vw,23px);color:var(--soft);margin:20px 0 28px;max-width:24em}
-#hero .pic{padding-left:max(16px,calc((100vw - 1240px)/2 + 4vw))}
-#hero img{width:100%;height:100%;object-fit:cover;object-position:left}
-#hero>div:first-child{padding-left:max(16px,4vw,calc((100vw - 1240px)/2 + 50px));padding-block:40px}
-@media(max-width:760px){#hero{grid-template-columns:minmax(0,1fr);min-height:0}#hero img{height:auto}#hero>div:first-child{padding:12px max(16px,4vw) 28px}}
+#gl{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
+nav{position:absolute;z-index:3;inset:0 0 auto;display:flex;gap:4px 24px;padding:16px max(20px,4.5vw);font-weight:700}
+nav a{text-decoration:none;line-height:44px}nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
+.stop{position:relative;min-height:175vh;padding:0 max(20px,4.5vw)}
+#start{min-height:135vh}
+.say{position:sticky;top:0;min-height:100vh;width:min(35vw,520px);display:flex;flex-direction:column;justify-content:center;gap:18px;align-items:flex-start}
+.say p{max-width:30em}.say small{font-size:16px;color:var(--soft);font-weight:500}
+#jump{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:16px;font-weight:500}#jump a{line-height:36px}
+.shot{display:none;width:100%;height:auto;border-radius:12px}
+.flat #gl,.flat #roll{display:none}.flat .stop{min-height:0;padding-block:48px}.flat .say{position:static;min-height:0;width:auto;max-width:760px}.flat .shot{display:block}
+@media(max-width:860px){
+  body{font-size:17px}
+  .stop{min-height:190svh;padding:0}#start{min-height:150svh}
+  .stop::before{content:"";display:block;height:50svh}
+  .say{top:50svh;min-height:50svh;width:auto;justify-content:flex-start;gap:12px;background:var(--bg);padding:20px 20px 24px;border-radius:24px 24px 0 0}
+  h1{font-size:44px}h2{font-size:32px}
+  nav{gap:4px 16px;padding-inline:20px;font-size:16px;white-space:nowrap}
+  .flat .stop{padding:32px 20px}.flat .stop::before{display:none}
+}
 </style>
-<div id="top">
-  <nav class="wrap" aria-label="Main"><a href="#cpu">Try the CPU</a><a href="#work">Work</a><a href="https://github.com/Sweillem">GitHub</a></nav>
-  <header id="hero">
-    <div>
-      <h1>Ahmed Sweillem</h1>
-      <p>I build web apps, the databases behind them, and now and then a machine.</p>
-      <div class="row"><a class="btn fill" href="#work">See the work</a><a class="btn" href="https://github.com/Sweillem">GitHub</a></div>
-    </div>
-    <img src="assets/hero.jpg" width="1340" height="680" alt="Clay pipes from the SWEILLEM site beside the red digits of the vending machine’s display">
-  </header>
-</div>
-
-<style>
-#cpu{background:var(--deep);padding-block:clamp(44px,6vw,80px) clamp(24px,3vw,40px)}
-#cpu .say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end}
-#cpu .say p{color:var(--soft)}
-#cpu iframe{display:block;width:100%;height:860px;border:0;margin-top:18px;background:var(--navy);border-radius:16px}
-@media(max-width:760px){#cpu .say{grid-template-columns:minmax(0,1fr)}#cpu iframe{height:1300px}}
-</style>
-<section id="cpu"><div class="wrap">
-  <div class="say">
-    <h2>A processor you can run right here</h2>
-    <div><p>Six of us built this 16-bit CPU from gates and registers in Logisim. This is the same design in the browser: step the clock, watch the values move, or write your own program.</p></div>
-  </div>
-  <iframe id="sim" src="cpu/index.html#embed" title="16-bit CPU simulator"></iframe>
-  <div class="row" style="margin-top:18px"><a class="btn" href="https://github.com/Sweillem/16-bit-cpu-logisim">Circuit and source</a></div>
+<canvas id="gl" role="img" aria-label="A 3D marble run on a yellow wall. A red ball rolls down clay pipes past each project."></canvas>
+<nav aria-label="Main"><a href="#start">Ahmed Sweillem</a><a href="#pipes">Work</a><a href="#about">About</a><a href="https://github.com/Sweillem">GitHub</a></nav>
+<main>
+<section class="stop" id="start"><div class="say">
+  <h1>Follow the ball</h1>
+  <p>I’m Ahmed Sweillem, a computer science student at the German University in Cairo. I build web apps, the databases behind them, and now and then a machine. They’re all on this marble run.</p>
+  <div class="row"><button class="btn fill" id="roll">Let it roll</button><a class="btn" href="#about">About me</a></div>
+  <div id="jump" role="group" aria-label="Skip to a project"><a href="#pipes">Pipes</a><a href="#food">Food</a><a href="#cpu">CPU</a><a href="#vend">Vending</a><a href="#data">Database</a><a href="#chat">Chat</a><a href="#hat">Film</a></div>
 </div></section>
 
-<style>
-.big{padding-block:clamp(44px,6vw,84px)}
-.big .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.big img{border-radius:12px;box-shadow:0 18px 50px #0006}
-.big p{margin:14px 0 22px}.big small{display:block;font-size:15px;margin-bottom:22px}
-#pipes{background:#7d0a0d}
-#food{background:#e3b341;color:#1b1608}#food .btn.fill{background:#14213b;color:#fff;border-color:#14213b}#food .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
-@media(max-width:760px){.big .wrap,#food .wrap{grid-template-columns:minmax(0,1fr)}#food img{order:-1}}
-</style>
-<main id="work">
-<section class="big" id="pipes"><div class="wrap">
-  <img src="assets/sweillem.jpg" width="1000" height="563" loading="lazy" alt="SWEILLEM home page: glazed clay pipes on a red ground">
-  <div><h2>SWEILLEM</h2>
-    <p>A full rebuild of the site of SWEILLEM Vitrified Clay Pipes Co. Customers can look up any published size, turn the pipes in 3D, browse projects on a map and ask for a quote.</p>
-    <small>Next.js, TypeScript, Tailwind CSS, Playwright</small>
-    <div class="row"><a class="btn fill" href="https://sweillem.vercel.app">Open the site</a><a class="btn" href="https://github.com/Sweillem/sweillem-website">Source</a></div></div>
-</div></section>
-<section class="big" id="food"><div class="wrap">
-  <div><h2>M3akOrder</h2>
-    <p>Food and local-shop ordering for Egypt, in Arabic and English, with separate sides for customers, shops and drivers. It tells you when an item costs more than it does elsewhere.</p>
-    <small>Next.js, TypeScript, Supabase</small>
-    <div class="row"><a class="btn fill" href="https://ma3akorder.vercel.app">Open the site</a><a class="btn" href="https://github.com/Sweillem/ma3akorder">Source</a></div></div>
-  <img src="assets/m3akorder.jpg" width="1000" height="563" loading="lazy" alt="M3akOrder home page asking what you are craving today">
+<section class="stop" id="pipes"><div class="say">
+  <h2>A pipe company, rebuilt for the web</h2>
+  <img class="shot" src="assets/sweillem.jpg" width="1000" height="563" loading="lazy" alt="SWEILLEM home page">
+  <p>The full site of SWEILLEM Vitrified Clay Pipes Co. Customers can look up any published size, turn the pipes in 3D, browse past projects on a map and ask for a quote. Hundreds of automated tests check every change.</p>
+  <small>Next.js, TypeScript, Tailwind CSS, Three.js, Playwright</small>
+  <div class="row"><a class="btn fill" href="https://sweillem.vercel.app">Open the site</a><a class="btn" href="https://github.com/Sweillem/sweillem-website">See the code</a></div>
 </div></section>
 
-<style>
-#team{padding-block:clamp(44px,6vw,84px)}
-#team ul{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px}
-#team img{border-radius:10px;aspect-ratio:16/9;object-fit:cover;width:100%;margin-bottom:16px}
-#team p{color:var(--soft);margin:8px 0}#team small{font-size:15px;color:var(--soft)}
-#team h3 a{text-decoration:none}#team h3 a:hover{text-decoration:underline}
-#film{border-top:1px solid #2b3d59;margin-top:44px;padding-top:26px;color:var(--soft)}
-@media(max-width:900px){#team ul{grid-template-columns:minmax(0,1fr)}}
-footer{background:var(--hot);color:#1a0705;padding-block:36px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}footer strong{font-size:22px}
-</style>
-<section id="team"><div class="wrap">
-  <h2>Built with teams at university</h2>
-  <ul>
-    <li><img src="assets/vending-machine.jpg" width="1200" height="676" loading="lazy" alt="Diagram: sensors and buttons feed the FPGA, which drives two motors, a buzzer and lights"><h3><a href="https://github.com/Sweillem/smart-vending-machine-fpga">Smart vending machine</a></h3><p>Run entirely by an FPGA. It charges you only after a sensor sees the product land in the tray.</p><small>VHDL, Quartus, ModelSim. Team of five</small></li>
-    <li><img src="assets/delivery-marketplace.jpg" width="1000" height="563" loading="lazy" alt="Customer page of the delivery marketplace with two orders on the way"><h3><a href="https://github.com/Sweillem/local-delivery-marketplace-db">Delivery marketplace database</a></h3><p>25 tables and the website on top. I wrote the schema, zone management, business suspension and revenue reports.</p><small>SQL Server, ASP.NET Core. Team of five</small></li>
-    <li><img src="assets/kalemny.jpg" width="1000" height="563" loading="lazy" alt="Kalemny chat window with a private conversation"><h3><a href="https://github.com/Sweillem/kalemny-networks-project">Kalemny</a></h3><p>Real-time chat over a local network, with WebSocket and HTTP side by side. My part was the HTTP API, sign-in and security.</p><small>Java, Spring Boot. Team of four</small></li>
-  </ul>
-  <p id="film">Also: <a href="https://github.com/Sweillem/the-flying-hat-promo">The Flying Hat</a>, a 44-second animated advert made in Blender with four teammates.</p>
+<section class="stop" id="food"><div class="say">
+  <h2>M3akOrder tells you when lunch is overpriced</h2>
+  <img class="shot" src="assets/m3akorder.jpg" width="1000" height="563" loading="lazy" alt="M3akOrder home page">
+  <p>Food and local-shop ordering for Egypt, in Arabic and English. Customers, shops and drivers each get their own side, and orders update live as they move.</p>
+  <small>Next.js, TypeScript, Supabase</small>
+  <div class="row"><a class="btn fill" href="https://ma3akorder.vercel.app">Open the site</a><a class="btn" href="https://github.com/Sweillem/ma3akorder">See the code</a></div>
+</div></section>
+
+<section class="stop" id="cpu"><div class="say">
+  <h2>A 16-bit CPU you can run right now</h2>
+  <p>Six of us built it from gates and registers in Logisim: seven instructions, its own ALU and a control unit made only of logic. This version runs in your browser. Step the clock, or write a program for it.</p>
+  <small>Logisim, JavaScript. Team of six</small>
+  <div class="row"><button class="btn fill" id="runCpu">Run the CPU</button><a class="btn" href="https://github.com/Sweillem/16-bit-cpu-logisim">See the circuit</a></div>
+</div></section>
+
+<section class="stop" id="vend"><div class="say">
+  <h2>No snack, no charge</h2>
+  <img class="shot" src="assets/vending-machine.jpg" width="1200" height="676" loading="lazy" alt="Diagram of the vending machine: sensors and buttons feed the FPGA, which drives motors, a buzzer and lights">
+  <p>A vending machine run entirely by an FPGA. A sensor has to see your snack land in the tray within three seconds. Only then does the machine take your credit.</p>
+  <small>VHDL, Quartus, ModelSim. Team of five</small>
+  <div class="row"><a class="btn fill" href="https://github.com/Sweillem/smart-vending-machine-fpga">See how it works</a></div>
+</div></section>
+
+<section class="stop" id="data"><div class="say">
+  <h2>25 tables under one delivery service</h2>
+  <img class="shot" src="assets/delivery-marketplace.jpg" width="1000" height="563" loading="lazy" alt="Customer page of the delivery marketplace">
+  <p>A SQL Server database with a website on top. The database layer was mine: the schema, delivery zones, suspending and reinstating businesses, and the zone and revenue reports.</p>
+  <small>SQL Server, T-SQL, ASP.NET Core. Team of five</small>
+  <div class="row"><a class="btn fill" href="https://github.com/Sweillem/local-delivery-marketplace-db">See the code</a></div>
+</div></section>
+
+<section class="stop" id="chat"><div class="say">
+  <h2>Kalemny means “talk to me”</h2>
+  <img class="shot" src="assets/kalemny.jpg" width="1000" height="563" loading="lazy" alt="Kalemny chat window">
+  <p>Real-time chat for everyone on the same Wi-Fi, over WebSocket and plain HTTP side by side. I built the HTTP API, sign-in and security.</p>
+  <small>Java, Spring Boot, WebSocket. Team of four</small>
+  <div class="row"><a class="btn fill" href="https://github.com/Sweillem/kalemny-networks-project">See the code</a></div>
+</div></section>
+
+<section class="stop" id="hat"><div class="say">
+  <h2>And into the hat</h2>
+  <p>The Flying Hat is a 44-second animated advert. A top hat blows away in the park, and five toy animals chase it into the snow.</p>
+  <small>Blender, Audacity, Shotcut. Team of five</small>
+  <div class="row"><a class="btn fill" href="https://github.com/Sweillem/the-flying-hat-promo/blob/main/TopHat_Promo_Final.mp4">Watch it</a><a class="btn" href="https://github.com/Sweillem/the-flying-hat-promo">How it was made</a></div>
 </div></section>
 </main>
-<footer><div class="wrap"><div><strong>Ahmed Sweillem</strong><br>Media Engineering and Technology, German University in Cairo</div><a class="btn" href="https://github.com/Sweillem">github.com/Sweillem</a></div></footer>
 
-<script>
-// The simulator says how tall it is, so the page never needs a second scrollbar.
-addEventListener("message", (e) => {
-  const f = document.getElementById("sim");
-  if (e.source === f.contentWindow && e.data?.cpuHeight > 200 && e.data.cpuHeight < 4000) f.style.height = Math.ceil(e.data.cpuHeight) + "px";
+<style>
+/* Not quite opaque: some browsers wrongly clip the canvas under a solid layer. */
+#about{position:relative;z-index:2;background:rgb(20 33 59/.996);color:#fff;padding:clamp(56px,8vw,110px) max(20px,4.5vw) 40px}
+#about .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px clamp(32px,6vw,96px)}
+#about .lead{font-size:20px;margin:22px 0 28px;max-width:32em}
+#about .btn{border-color:#fff}#about .btn.fill{background:var(--bg);border-color:var(--bg);color:var(--ink)}
+dl{margin:0;display:grid;gap:22px}dt{color:var(--bg);font-weight:700}dd{margin:2px 0 0}
+#about footer{max-width:1240px;margin:64px auto 0;padding-top:22px;border-top:1px solid #42506d;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:16px}
+@media(max-width:860px){#about .in{grid-template-columns:minmax(0,1fr)}}
+dialog{border:0;padding:0;width:min(1240px,96vw);height:min(920px,94vh);max-width:none;max-height:none;border-radius:18px;background:#0f1b2d;color:#fff;overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+dialog::backdrop{background:#14213bcc}
+dialog div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 20px;font-weight:700}
+dialog .btn{border-color:#fff;min-height:44px}dialog iframe{width:100%;height:100%;border:0;display:block}
+</style>
+<section id="about"><div class="in">
+  <div>
+    <h2>Hi, I’m Ahmed</h2>
+    <p class="lead">I’m in my third year of computer science at the German University in Cairo. My projects usually start from a real problem: a company site that needed rebuilding, or ordering food in a city the existing apps don’t fit. I like working on both ends, from the page people touch to the tables and circuits underneath.</p>
+    <div class="row"><a class="btn fill" href="https://github.com/Sweillem">Find me on GitHub</a><a class="btn" href="#start">Roll it again</a></div>
+  </div>
+  <dl>
+    <div><dt>Web</dt><dd>TypeScript, JavaScript, React, Next.js, Tailwind CSS, Three.js</dd></div>
+    <div><dt>Data and servers</dt><dd>SQL Server, PostgreSQL, Supabase, Java, Spring Boot</dd></div>
+    <div><dt>Hardware</dt><dd>VHDL, Quartus, ModelSim, Logisim</dd></div>
+    <div><dt>Everyday</dt><dd>Git, Playwright, Vercel, Blender</dd></div>
+    <div><dt>Studying</dt><dd>Computer Science, Media Engineering and Technology, German University in Cairo</dd></div>
+  </dl>
+</div><footer><span>Ahmed Sweillem, Cairo</span><a href="https://github.com/Sweillem/portfolio">The code for this page</a></footer></section>
+
+<dialog id="cpuBox" aria-label="16-bit CPU simulator"><div>16-bit CPU <button class="btn" id="shut">Close</button></div></dialog>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+
+// The CPU opens over the page, and only loads when asked for.
+$("runCpu").onclick = () => {
+  if (!$("cpuBox").querySelector("iframe")) $("cpuBox").append(Object.assign(document.createElement("iframe"), { src: "cpu/index.html", title: "16-bit CPU simulator" }));
+  $("cpuBox").showModal();
+};
+$("shut").onclick = () => $("cpuBox").close();
+$("cpuBox").onclick = (e) => { if (e.target === $("cpuBox")) $("cpuBox").close(); };
+
+// Links land with their stop in the middle of its scroll, where the ball is at the project.
+const stops = [...document.querySelectorAll(".stop")];
+const centre = (el, i) => (i === 0 ? 0 : el.offsetTop + (el.offsetHeight - innerHeight) / 2);
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]'), i = a ? stops.findIndex((s) => "#" + s.id === a.hash) : -1;
+  if (i < 0 || document.body.classList.contains("flat")) return;
+  e.preventDefault();
+  history.replaceState(null, "", a.hash);
+  scrollTo({ top: centre(stops[i], i), behavior: calm.matches ? "auto" : "smooth" });
 });
+
+try {
+  const { createRun } = await import("./run.js");
+  const run = createRun($("gl"));
+  let marks = [];
+  const follow = () => {
+    let i = 0;
+    while (i < marks.length - 2 && scrollY >= marks[i + 1]) i++;
+    run.roll(i + (scrollY - marks[i]) / (marks[i + 1] - marks[i]));
+  };
+  const measure = () => { marks = [...stops.map(centre), $("about").offsetTop - innerHeight * 0.75]; follow(); };
+  addEventListener("scroll", follow, { passive: true });
+  addEventListener("resize", measure);
+  document.fonts.ready.then(measure);
+  measure();
+  const hash = stops.findIndex((s) => "#" + s.id === location.hash);
+  if (hash > 0) scrollTo(0, marks[hash]);
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") run.lean((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); }, { passive: true });
+
+  // "Let it roll" scrolls the whole run, slowing at each project. Any input takes over.
+  let rolling = 0, y = 0, was = 0;
+  const halt = () => { cancelAnimationFrame(rolling); rolling = 0; $("roll").textContent = "Let it roll"; };
+  const go = (now) => {
+    const dt = Math.min(50, now - was) / 1000; was = now;
+    const near = Math.min(...marks.slice(1, 8).map((m) => Math.abs(y - m))) / innerHeight;
+    y += innerHeight * dt * (0.1 + 0.5 * Math.min(1, near / 0.45));
+    scrollTo({ top: y, behavior: "instant" });
+    if (y >= $("about").offsetTop - innerHeight * 0.5) return halt();
+    rolling = requestAnimationFrame(go);
+  };
+  $("roll").onclick = () => {
+    if (rolling) return halt();
+    if (calm.matches) return scrollTo(0, marks[1]);
+    y = scrollY; was = performance.now(); rolling = requestAnimationFrame(go);
+    $("roll").textContent = "Stop";
+  };
+  for (const n of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(n, (e) => { if (rolling && e.target !== $("roll")) halt(); }, { passive: true });
+} catch (e) {
+  console.warn("No 3D here, showing pictures instead.", e);
+  document.body.classList.add("flat");
+}
 </script>
 </body>
 </html>
